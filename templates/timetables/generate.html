@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Generate Timetable - Timetable Scheduler{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-magic me-2"></i>
+                Generate Timetable
+            </h2>
+            <a href="{% url 'timetable_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Timetables
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>
+                    Timetable Generation Settings
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Timetable Name</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="Generated Timetable - {{ today|date:'Y-m-d H:i' }}" required>
+                        <div class="invalid-feedback">
+                            Please provide a name for the timetable.
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="population_size" class="form-label">Population Size</label>
+                                <input type="number" class="form-control" id="population_size" name="population_size" 
+                                       value="100" min="50" max="500">
+                                <div class="form-text">Number of solutions in each generation (50-500)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="generations" class="form-label">Max Generations</label>
+                                <input type="number" class="form-control" id="generations" name="generations" 
+                                       value="1000" min="100" max="5000">
+                                <div class="form-text">Maximum number of generations (100-5000)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="mutation_rate" class="form-label">Mutation Rate</label>
+                                <input type="number" class="form-control" id="mutation_rate" name="mutation_rate" 
+                                       value="0.1" min="0.01" max="0.5" step="0.01">
+                                <div class="form-text">Probability of mutation (0.01-0.5)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="crossover_rate" class="form-label">Crossover Rate</label>
+                                <input type="number" class="form-control" id="crossover_rate" name="crossover_rate" 
+                                       value="0.8" min="0.5" max="1.0" step="0.01">
+                                <div class="form-text">Probability of crossover (0.5-1.0)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="generate-timetable-btn">
+                            <i class="fas fa-magic me-2"></i>
+                            Generate Timetable
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Generation Info
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Current Data Status</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Course Sections: {{ course_sections_count }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Rooms: {{ rooms_count }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Time Slots: {{ time_slots_count }}
+                    </li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Algorithm Parameters</h6>
+                <p class="small text-muted">
+                    The genetic algorithm will try to find an optimal timetable by:
+                </p>
+                <ul class="small">
+                    <li>Creating random initial solutions</li>
+                    <li>Evaluating fitness based on constraints</li>
+                    <li>Selecting best solutions for reproduction</li>
+                    <li>Creating new solutions through crossover and mutation</li>
+                    <li>Repeating until optimal solution is found</li>
+                </ul>
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Note:</strong> Generation may take several minutes depending on data size and parameters.
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list-check me-2"></i>
+                    Constraints
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-success">Hard Constraints</h6>
+                <ul class="small mb-3">
+                    <li>No room conflicts</li>
+                    <li>No teacher conflicts</li>
+                    <li>Room capacity respected</li>
+                    <li>Valid course-teacher assignments</li>
+                </ul>
+                
+                <h6 class="text-warning">Soft Constraints</h6>
+                <ul class="small">
+                    <li>Even distribution of classes</li>
+                    <li>Department-wise organization</li>
+                    <li>Balanced weekly schedule</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set default timetable name with current timestamp
+    var nameInput = document.getElementById('name');
+    if (nameInput && !nameInput.value) {
+        var now = new Date();
+        var timestamp = now.toISOString().slice(0, 16).replace('T', ' ');
+        nameInput.value = 'Generated Timetable - ' + timestamp;
+    }
+    
+    // Form validation
+    var form = document.querySelector('.needs-validation');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+    
+    // Generate button click handler
+    var generateBtn = document.getElementById('generate-timetable-btn');
+    generateBtn.addEventListener('click', function() {
+        this.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Generating...';
+        this.disabled = true;
+        this.classList.add('generating');
+    });
+});
+</script>
+{% endblock %}

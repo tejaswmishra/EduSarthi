@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ timetable.name }} - Timetable Scheduler{% endblock %}
+
+{% block content %}
+<div class="row">
+	<div class="col-12">
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<div>
+				<h2>
+					<i class="fas fa-calendar-alt me-2"></i>
+					{{ timetable.name }}
+				</h2>
+				<p class="text-muted mb-0">
+					<i class="fas fa-calendar-plus me-1"></i>
+					Created: {{ timetable.created_at|date:"M d, Y H:i" }}
+					{% if timetable.is_active %}
+					<span class="badge bg-success ms-2">
+						<i class="fas fa-check-circle me-1"></i>Active
+					</span>
+					{% endif %}
+				</p>
+			</div>
+			<div>
+				<button onclick="printTimetable()" class="btn btn-outline-primary me-2">
+					<i class="fas fa-print me-1"></i>Print
+				</button>
+				<button onclick="exportTimetable()" class="btn btn-outline-success me-2">
+					<i class="fas fa-download me-1"></i>Export
+				</button>
+				<a href="{% url 'timetable_list' %}" class="btn btn-outline-secondary">
+					<i class="fas fa-arrow-left me-1"></i>Back to List
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row">
+	<div class="col-12">
+		<div class="card">
+			<div class="card-body p-0">
+				<div class="table-responsive">
+					<table class="table table-bordered mb-0 timetable-grid">
+						<thead>
+							<tr>
+								<th class="time-slot-header">Time</th>
+								{% for day in days %}
+								<th class="day-header">{{ day }}</th>
+								{% endfor %}
+							</tr>
+						</thead>
+						<tbody>
+							{% for row in grid_rows %}
+							<tr>
+								<td class="time-slot-header">
+									<div class="fw-bold">{{ row.slot.start_time|time:"H:i" }}</div>
+									<div class="small">{{ row.slot.end_time|time:"H:i" }}</div>
+								</td>
+								{% for cell in row.cells %}
+								<td class="timetable-cell">
+									{% if cell %}
+									<div class="timetable-entry {{ cell.course_section.course.course_type }}" data-bs-toggle="tooltip" title="{{ cell.course_section.course.name }} - {{ cell.room.name }}">
+										<div class="fw-bold small">{{ cell.course_section.course.code }}</div>
+										<div class="small">{{ cell.course_section.section.name }}</div>
+										<div class="small text-muted">{{ cell.room.name }}</div>
+										<div class="small text-muted">{{ cell.course_section.teacher.name }}</div>
+									</div>
+									{% endif %}
+								</td>
+								{% endfor %}
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Statistics -->
+<div class="row mt-4">
+	<div class="col-md-3">
+		<div class="card text-center">
+			<div class="card-body">
+				<i class="fas fa-book fa-2x text-primary mb-2"></i>
+				<h5 class="card-title">{{ timetable.entries.count }}</h5>
+				<p class="card-text">Total Classes</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card text-center">
+			<div class="card-body">
+				<i class="fas fa-door-open fa-2x text-success mb-2"></i>
+				<h5 class="card-title">{{ timetable.entries.values_list|length }}</h5>
+				<p class="card-text">Rooms Used</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card text-center">
+			<div class="card-body">
+				<i class="fas fa-chalkboard-teacher fa-2x text-info mb-2"></i>
+				<h5 class="card-title">{{ timetable.entries.values_list|length }}</h5>
+				<p class="card-text">Teachers</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card text-center">
+			<div class="card-body">
+				<i class="fas fa-users fa-2x text-warning mb-2"></i>
+				<h5 class="card-title">{{ timetable.entries.values_list|length }}</h5>
+				<p class="card-text">Sections</p>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+	.btn, .card-header, .navbar, footer {
+		display: none !important;
+	}
+	.timetable-grid { font-size: 12px; }
+	.timetable-cell { min-height: 60px; }
+	.timetable-entry { font-size: 10px; padding: 2px 4px; }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function printTimetable() { window.print(); }
+function exportTimetable() { showAlert('Export functionality will be implemented with a PDF generation library.', 'info'); }
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+	var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+	tooltipTriggerList.map(function (el) { return new bootstrap.Tooltip(el); });
+});
+</script>
+{% endblock %}
+
