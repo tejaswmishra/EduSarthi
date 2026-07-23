@@ -1,248 +1,74 @@
-# Timetable Scheduler
+# EduSarthi — Timetable Scheduler
 
-An intelligent timetable generator for universities and educational institutions using Genetic Algorithm. This Django-based web application automatically generates optimal timetables that satisfy all scheduling constraints while maximizing efficiency and fairness.
+An automated timetable generator for educational institutions, built with Next.js and a genetic algorithm scheduling engine. Given a set of courses, teachers, rooms, and time slots, it produces a conflict-free weekly timetable and lets you inspect, edit, and analyze it.
 
-## 🚀 Features
+## How it works
 
-### Core Functionality
-- **Genetic Algorithm**: Uses advanced genetic algorithm to find optimal timetable solutions
-- **Constraint Satisfaction**: Handles both hard and soft constraints intelligently
-- **Modern Web Interface**: Responsive, Bootstrap-based UI with intuitive navigation
-- **Real-time Generation**: Generate timetables with customizable parameters
-- **Interactive Timetable View**: Visual grid-based timetable display with color coding
+Scheduling is framed as an optimization problem and solved with a genetic algorithm (`python/ga_engine.py`):
 
-### Hard Constraints (Must be satisfied)
-- ✅ Unique class timing - No overlapping classes
-- ✅ Room capacity constraints - Classes fit within room capacity
-- ✅ No room conflicts - One class per room per time slot
-- ✅ Teacher availability - No teacher double-booking
-- ✅ Valid course-teacher assignments - Teachers assigned to correct courses
+- Each candidate timetable ("chromosome") assigns every course a room and a time slot.
+- A fitness function penalizes hard constraint violations — teacher double-booking, room double-booking, and room capacity overflow — much more heavily than soft constraint violations, like uneven spread of a teacher's classes across the week.
+- The population evolves over generations (selection, crossover, mutation) toward a high-fitness, conflict-free schedule.
 
-### Soft Constraints (Optimized)
-- ⭐ Even distribution of classes across the week
-- ⭐ Department-wise organization
-- ⭐ Balanced weekly schedule for each section
-- ⭐ Optimal resource utilization
+The Next.js API route (`/api/schedule`) receives course/room/time-slot data from the frontend, shells out to the Python GA engine, and returns the optimized schedule as JSON.
 
-## 🛠️ Technology Stack
+## Tech stack
 
-- **Backend**: Django 4.2+
-- **Frontend**: Bootstrap 5, HTML5, CSS3, JavaScript
-- **Database**: SQLite (default), PostgreSQL/MySQL supported
-- **Algorithm**: Custom Genetic Algorithm implementation
-- **Icons**: Font Awesome 6
+- **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS, shadcn/ui, Recharts
+- **Backend**: Next.js API routes, calling a Python genetic algorithm engine as a subprocess
+- **Database**: PostgreSQL via Prisma ORM
+- **Algorithm**: Custom genetic algorithm (Python) for constraint-based schedule optimization
 
-## 📋 Prerequisites
+## Features
 
-- Python 3.8 or higher
-- pip (Python package installer)
-- Git (optional, for version control)
+- Genetic-algorithm-based timetable generation with configurable population size, generations, and mutation rate
+- Hard constraint enforcement: no teacher/room double-booking, room capacity respected
+- Soft constraint optimization: balanced class distribution across the week
+- Editable master data for classes, subjects, and per-class weekly period requirements
+- Persisted timetable runs (Prisma models for runs, slots, subjects, and class sections)
+- Analytics view for inspecting generated schedules
+- Class-wise data view and CSV/JSON-style data editing UI
 
-## 🚀 Quick Start
-
-### Option 1: Automated Setup (Recommended)
-
-1. **Clone or download the project**
-   ```bash
-   git clone <repository-url>
-   cd timetable-scheduler
-   ```
-
-2. **Run the setup script**
-   ```bash
-   python setup.py
-   ```
-
-3. **Start the development server**
-   ```bash
-   python manage.py runserver
-   ```
-
-4. **Open your browser**
-   - Main application: http://127.0.0.1:8000
-   - Admin panel: http://127.0.0.1:8000/admin
-
-### Option 2: Manual Setup
-
-1. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. **Set up the database**
-   ```bash
-   python manage.py makemigrations
-   python manage.py migrate
-   ```
-
-3. **Create a superuser account**
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-4. **Start the development server**
-   ```bash
-   python manage.py runserver
-   ```
-
-## 📚 Usage Guide
-
-### Step 1: Setup Master Data
-
-1. **Departments**: Add academic departments
-2. **Teachers**: Add faculty members and assign to departments
-3. **Rooms**: Add classrooms, labs, and other spaces with capacity
-4. **Courses**: Add courses and assign to departments
-5. **Sections**: Create student sections for different years/semesters
-6. **Course Sections**: Assign courses to sections with teachers and hours
-7. **Time Slots**: Define available time slots for your institution
-
-### Step 2: Generate Timetable
-
-1. Go to the "Generate" page
-2. Configure algorithm parameters (optional)
-3. Click "Generate Timetable"
-4. Wait for the genetic algorithm to find an optimal solution
-5. Review the generated timetable
-6. Set as active if satisfied
-
-### Step 3: Manage Timetables
-
-- View timetables in a visual grid format
-- Print or export timetables
-- Set active timetables
-- Delete unwanted timetables
-
-## ⚙️ Configuration
-
-### Genetic Algorithm Parameters
-
-- **Population Size**: Number of solutions in each generation (50-500)
-- **Max Generations**: Maximum iterations (100-5000)
-- **Mutation Rate**: Probability of mutation (0.01-0.5)
-- **Crossover Rate**: Probability of crossover (0.5-1.0)
-
-### Database Configuration
-
-The application uses SQLite by default. To use PostgreSQL or MySQL:
-
-1. Install the appropriate database adapter:
-   ```bash
-   # For PostgreSQL
-   pip install psycopg2-binary
-   
-   # For MySQL
-   pip install mysqlclient
-   ```
-
-2. Update `settings.py` with your database configuration
-
-## 🏗️ Project Structure
+## Project structure
 
 ```
-timetable_scheduler/
-├── manage.py                 # Django management script
-├── requirements.txt          # Python dependencies
-├── setup.py                 # Automated setup script
-├── README.md                # This file
-├── timetable_scheduler/     # Main Django project
-│   ├── __init__.py
-│   ├── settings.py          # Django settings
-│   ├── urls.py             # Main URL configuration
-│   └── wsgi.py             # WSGI configuration
-├── scheduler_app/          # Main application
-│   ├── models.py           # Database models
-│   ├── views.py            # View functions
-│   ├── urls.py             # App URL configuration
-│   ├── admin.py            # Admin interface
-│   └── genetic_algorithm.py # Genetic algorithm implementation
-├── templates/              # HTML templates
-│   ├── base.html           # Base template
-│   ├── home.html           # Home page
-│   └── timetables/         # Timetable templates
-├── static/                 # Static files
-│   ├── css/               # Stylesheets
-│   └── js/                # JavaScript files
-└── db.sqlite3             # SQLite database (created after migration)
+src/app/
+  page.tsx                 # Landing/home page
+  timetable/                # Timetable view
+  data/, edit-data/         # Master data input & editing
+  classwise-data/           # Per-class schedule view
+  analytics/                 # Schedule analytics
+  api/
+    schedule/                # Triggers GA engine, returns generated timetable
+    save-data/                # Persists input data
+    classwise-data/            # Class-wise data endpoint
+    timetable/latest/          # Fetch most recent run
+    timetable/persist/         # Save a timetable run
+python/
+  ga_engine.py               # Genetic algorithm scheduling engine
+  generate_data.py           # Sample/test data generator
+prisma/
+  schema.prisma               # DB schema: subjects, class sections, timetable runs & slots
 ```
 
-## 🔧 Customization
+## Getting started
 
-### Adding New Constraints
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Set `DATABASE_URL` in a `.env` file (PostgreSQL connection string).
+3. Push the Prisma schema to your database:
+   ```bash
+   npm run db:push
+   ```
+4. Ensure Python 3 is available on your PATH (used by the `/api/schedule` route to run the GA engine).
+5. Run the dev server:
+   ```bash
+   npm run dev
+   ```
+6. Open `http://localhost:3000`.
 
-To add custom constraints, modify the `calculate_fitness` method in `genetic_algorithm.py`:
+## Notes
 
-```python
-def calculate_fitness(self, individual):
-    fitness = 0.0
-    
-    # Add your custom constraint checks here
-    # Return higher fitness for better solutions
-    
-    return fitness
-```
-
-### Styling
-
-- Modify `static/css/style.css` for custom styling
-- Update `templates/base.html` for layout changes
-- Add custom JavaScript in `static/js/script.js`
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-1. **Python not found**
-   - Ensure Python 3.8+ is installed and added to PATH
-   - Try using `py` instead of `python` on Windows
-
-2. **Database errors**
-   - Run `python manage.py migrate` to apply migrations
-   - Check database permissions
-
-3. **Static files not loading**
-   - Run `python manage.py collectstatic` in production
-   - Check `STATIC_URL` and `STATICFILES_DIRS` in settings
-
-4. **Timetable generation fails**
-   - Ensure you have added all required master data
-   - Check that time slots, rooms, and course sections exist
-   - Verify no conflicting constraints
-
-### Getting Help
-
-- Check the Django documentation: https://docs.djangoproject.com/
-- Review the genetic algorithm implementation in `genetic_algorithm.py`
-- Check the admin interface for data validation
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Django framework for the web framework
-- Bootstrap for the UI components
-- Font Awesome for the icons
-- The genetic algorithm community for optimization techniques
-
-## 📞 Support
-
-For support and questions:
-- Create an issue in the repository
-- Check the troubleshooting section
-- Review the Django documentation
-
----
-
-**Happy Scheduling! 🎓📅**
-
-
+This project models scheduling as a constraint-satisfaction + optimization problem rather than a simple assignment loop, which is what makes the genetic algorithm approach worthwhile: as the number of courses, rooms, and teachers grows, a naive backtracking search becomes slow, while the GA trades guaranteed optimality for a fast, "good enough" conflict-free solution.
